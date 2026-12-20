@@ -3,6 +3,7 @@
 import ctypes
 import fcntl
 import mmap
+import os
 import queue
 import select
 import threading
@@ -55,6 +56,7 @@ class V4L2Encoder(Encoder):
 
         self.buf_available = queue.Queue()
         self.buf_frame = queue.Queue()
+        self.notifyme_r, self.notifyme_w = os.pipe2(os.O_NONBLOCK)
 
         self.thread = threading.Thread(target=self.thread_poll, args=(self.buf_available,))
         self.thread.setDaemon(True)
@@ -162,7 +164,10 @@ class V4L2Encoder(Encoder):
         fcntl.ioctl(self.vd, VIDIOC_STREAMON, typev)
 
     def _stop(self):
+        os.write(self.notifyme_w, b"\x00")
         self.thread.join()
+        os.close(self.notifyme_r)
+        os.close(self.notifyme_w)
         typev = v4l2_buf_type(V4L2_BUF_TYPE_VIDEO_OUTPUT_MPLANE)
         fcntl.ioctl(self.vd, VIDIOC_STREAMOFF, typev)
         typev = v4l2_buf_type(V4L2_BUF_TYPE_VIDEO_CAPTURE_MPLANE)
@@ -209,6 +214,7 @@ class V4L2Encoder(Encoder):
         """Outputs encoded frames"""
         pollit = select.poll()
         pollit.register(self.vd, select.POLLIN | select.POLLOUT)
+        pollit.register(self.notifyme_r, select.POLLIN)
 
         while self._running or self.buf_frame.qsize() > 0:
             events = pollit.poll(400)
@@ -226,6 +232,9 @@ class V4L2Encoder(Encoder):
                 break
 
             for fd_event, event in events:
+                if fd_event == self.notifyme_r:
+                    pollit.unregister(self.notifyme_r)
+                    continue
                 if fd_event != self.vd.fileno():
                     continue
 
