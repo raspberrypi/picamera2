@@ -268,8 +268,8 @@ class Encoder:
                 if not self._running:
                     return
                 self._encode(stream, request)
+                self.frames_encoded += 1
         self._skip_count = (self._skip_count + 1) % self.frame_skip_count
-        self.frames_encoded += 1
 
     def _encode(self, stream, request):
         if isinstance(stream, str):
