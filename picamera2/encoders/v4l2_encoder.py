@@ -56,6 +56,10 @@ class V4L2Encoder(Encoder):
 
         self.buf_available = queue.Queue()
         self.buf_frame = queue.Queue()
+        # Count frames queued to the codec, and encoded frames returned. Assumes one
+        # frame out for every frame in.
+        self._frames_in = 0
+        self._frames_out = 0
         self.notifyme_r, self.notifyme_w = os.pipe2(os.O_NONBLOCK)
 
         self.thread = threading.Thread(target=self.thread_poll, args=(self.buf_available,))
@@ -216,7 +220,7 @@ class V4L2Encoder(Encoder):
         pollit.register(self.vd, select.POLLIN | select.POLLOUT)
         pollit.register(self.notifyme_r, select.POLLIN)
 
-        while self._running or self.buf_frame.qsize() > 0:
+        while self._running or self.buf_frame.qsize() > 0 or self._frames_out < self._frames_in:
             events = pollit.poll(400)
 
             if not events and not self._running:
@@ -267,6 +271,7 @@ class V4L2Encoder(Encoder):
                     keyframe = (buf.flags & V4L2_BUF_FLAG_KEYFRAME) != 0
 
                     if ret == 0:
+                        self._frames_out += 1
                         bufindex = buf.index
                         buflen = buf.m.planes[0].length
 
@@ -337,4 +342,5 @@ class V4L2Encoder(Encoder):
         buf.m.planes[0].bytesused = cfg.frame_size
         buf.m.planes[0].length = cfg.frame_size
         fcntl.ioctl(self.vd, VIDIOC_QBUF, buf)
+        self._frames_in += 1
         self.buf_frame.put(request)
