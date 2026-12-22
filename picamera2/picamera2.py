@@ -355,6 +355,7 @@ class Picamera2:
         self.notifymeread = os.fdopen(self.notifyme_r, 'rb')
         # Set these before trying to open the camera in case that fails (shutting stuff down may check them).
         self._preview = None
+        self._title_function = None
         self.is_open = False
         # Get the real libcamera internal number.
         if camera_num >= len(self.global_camera_info()):
@@ -500,10 +501,18 @@ class Picamera2:
 
             return "".join("{} {} ".format(f, tidy(metadata.get(f, "INVALID"))) for f in fields)  # noqa
 
+        self.set_title_function(None if fields is None else (lambda md: make_title(fields, md)))
         self._title_fields = fields
-        function = None if fields is None else (lambda md: make_title(fields, md))
+
+    def set_title_function(self, title_function: Optional[Callable[[dict[str, Any]], str]]) -> None:
+        """Set the function that creates the title on the built-in preview window.
+
+        The function should take the image metadata as its single argument, and return
+        the title as a string. Pass None to stop updating the title."""
+        self._title_function = title_function
+        self._title_fields = []
         if self._preview is not None:
-            self._preview.set_title_function(function)
+            self._preview.set_title_function(title_function)
 
     def __enter__(self):
         """Used for allowing use with context manager
@@ -701,6 +710,8 @@ class Picamera2:
         # The preview windows call the attach_preview method.
         self._preview_stopped.clear()
         preview.start(self)
+        if self._title_function is not None:
+            self._preview.set_title_function(self._title_function)
 
     def detach_preview(self) -> None:
         self._preview = None
