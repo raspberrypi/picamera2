@@ -22,7 +22,6 @@ classifiers = [
 dependencies = [
     "numpy",
     "PiDNG",
-    "piexif",
     "pillow",
     "simplejpeg",
     "videodev2",
@@ -35,6 +34,7 @@ dependencies = [
 
 [project.optional-dependencies]
 gui = ["pyopengl", "PyQt5"]
+exif = ["piexif"]
 
 [project.urls]
 Homepage = "https://github.com/RaspberryPi/picamera2"
