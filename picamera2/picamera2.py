@@ -282,6 +282,7 @@ class Picamera2:
             platform_dir = "vc4" if Picamera2.platform == Platform.Platform.VC4 else "pisp"
             dirs = [
                 os.path.expanduser("~/libcamera/src/ipa/rpi/" + platform_dir + "/data"),
+                os.path.join(sys.prefix, "share/libcamera/ipa/rpi", platform_dir),
                 "/usr/local/share/libcamera/ipa/rpi/" + platform_dir,
                 "/usr/share/libcamera/ipa/rpi/" + platform_dir,
             ]

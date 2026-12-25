@@ -1,4 +1,5 @@
 import os
+import sys
 from concurrent.futures import TimeoutError
 
 import libcamera
@@ -23,6 +24,7 @@ def _set_configuration_file(filename):
     platform_dir = "vc4" if get_platform() == Platform.VC4 else "pisp"
     dirs = [
         os.path.expanduser("~/libcamera/src/libcamera/pipeline/rpi/" + platform_dir + "/data"),
+        os.path.join(sys.prefix, "share/libcamera/pipeline/rpi", platform_dir),
         "/usr/local/share/libcamera/pipeline/rpi/" + platform_dir,
         "/usr/share/libcamera/pipeline/rpi/" + platform_dir,
     ]
