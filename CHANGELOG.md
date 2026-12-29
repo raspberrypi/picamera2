@@ -4,7 +4,11 @@
 
 ### Added
 
+* The `exif_data` parameter of the file capture functions now also accepts a `PIL.Image.Exif` object.
+
 ### Changed
+
+* The default EXIF tags are now written with Pillow. piexif is only used when passing a piexif style dictionary as `exif_data`.
 
 ## 0.3.39 Beta Release 38
 
