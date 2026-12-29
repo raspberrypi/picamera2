@@ -8,7 +8,7 @@
 
 ### Changed
 
-* piexif is now an optional dependency (`pip install picamera2[exif]`). It is only needed when passing a piexif style dictionary as `exif_data`.
+* The default EXIF tags are now written with Pillow. piexif is only used when passing a piexif style dictionary as `exif_data`.
 
 ## 0.3.39 Beta Release 38
 
