@@ -6,6 +6,8 @@
 
 ### Changed
 
+* libcamera's tuning files and `rpi_apps.yaml` are now also found when libcamera is installed in the Python prefix (`sys.prefix`), for example in a conda environment.
+
 ## 0.3.39 Beta Release 38
 
 ### Added
