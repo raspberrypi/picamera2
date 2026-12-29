@@ -1,5 +1,4 @@
 import os
-import sys
 from concurrent.futures import TimeoutError
 
 import libcamera
@@ -10,7 +9,7 @@ from .converters import YUV420_to_RGB
 from .job import CancelledError
 from .metadata import Metadata
 from .picamera2 import Picamera2, Preview
-from .platform import Platform, get_platform
+from .platform import Platform, get_libcamera_data_dirs, get_platform
 from .remote import Pool, Process, RemoteMappedArray, RemoteRequest
 from .request import CompletedRequest, MappedArray
 from .sensor_format import SensorFormat
@@ -21,15 +20,7 @@ def _set_configuration_file(filename):
     if oldval is not None and os.path.isfile(oldval):
         return
 
-    platform_dir = "vc4" if get_platform() == Platform.VC4 else "pisp"
-    dirs = [
-        os.path.expanduser("~/libcamera/src/libcamera/pipeline/rpi/" + platform_dir + "/data"),
-        os.path.join(sys.prefix, "share/libcamera/pipeline/rpi", platform_dir),
-        "/usr/local/share/libcamera/pipeline/rpi/" + platform_dir,
-        "/usr/share/libcamera/pipeline/rpi/" + platform_dir,
-    ]
-
-    for directory in dirs:
+    for directory in get_libcamera_data_dirs("pipeline"):
         file = os.path.join(directory, filename)
 
         if os.path.isfile(file):
